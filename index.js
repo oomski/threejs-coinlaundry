@@ -109,14 +109,9 @@ pivot.rotation.y = -0.7 * Math.PI / 2; // 270deg
 
 // pivot.rotation.z = 0.08 * Math.PI / 2; // 270deg
 
-// bounce setup: 180° total (min = 270° - 180° = 90°, max = 270°)
+// continuous spin setup
 const clock = new THREE.Clock();
-const rotationSpeed = 0.3; // radians per second (~0.005 per frame at 60fps)
-const startAngle = pivot.rotation.y; // 270deg
-const fullRange = 0.5 * Math.PI; // 180° in radians
-const minAngle = startAngle - fullRange; // 90deg
-const maxAngle = startAngle; // 270deg
-let rotationDirection = -1; // start moving away from 270° in the same direction as before
+const rotationSpeed = 0.3; // radians per second
 
 // update controls target to the pivot center
 ctrls.target.set(0, 0, 0);
@@ -153,17 +148,12 @@ function animate() {
   requestAnimationFrame(animate);
   const delta = clock.getDelta();
 
-  // bounce between minAngle and maxAngle when allowed
+  // continuous spin when allowed
   if (isRotating) {
-    pivot.rotation.y += rotationDirection * rotationSpeed * delta;
-
-    if (pivot.rotation.y <= minAngle) {
-      pivot.rotation.y = minAngle;
-      rotationDirection = 1;
-    } else if (pivot.rotation.y >= maxAngle) {
-      pivot.rotation.y = maxAngle;
-      rotationDirection = -1;
-    }
+    pivot.rotation.y += rotationSpeed * delta;
+    // keep rotation value bounded to avoid huge numbers over long runs
+    if (pivot.rotation.y > Math.PI * 2) pivot.rotation.y -= Math.PI * 2;
+    if (pivot.rotation.y < -Math.PI * 2) pivot.rotation.y += Math.PI * 2;
   }
 
   // update controls (damping) before render
